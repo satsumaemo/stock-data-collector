@@ -1,0 +1,130 @@
+# ===================================
+# Stock Data Collector 설정
+# ===================================
+
+# --- 한국투자증권 (KIS) API 설정 ---
+kis:
+  # 실전투자 API
+  real:
+    base_url: "https://openapi.koreainvestment.com:9443"
+  # 모의투자 API
+  paper:
+    base_url: "https://openapivts.koreainvestment.com:29443"
+  # 공통 엔드포인트
+  endpoints:
+    token: "/oauth2/tokenP"
+    token_revoke: "/oauth2/revokeP"
+    # 시세 조회
+    price_current: "/uapi/domestic-stock/v1/quotations/inquire-price"
+    price_daily: "/uapi/domestic-stock/v1/quotations/inquire-daily-price"
+    price_daily_chart: "/uapi/domestic-stock/v1/quotations/inquire-daily-itemchartprice"
+    price_minute: "/uapi/domestic-stock/v1/quotations/inquire-time-itemconclusion"
+    # 호가
+    orderbook: "/uapi/domestic-stock/v1/quotations/inquire-asking-price-exp-ccn"
+    # 종목 검색
+    search_info: "/uapi/domestic-stock/v1/quotations/search-info"
+    search_stock_info: "/uapi/domestic-stock/v1/quotations/search-stock-info"
+    # 순위
+    volume_rank: "/uapi/domestic-stock/v1/quotations/volume-rank"
+    market_cap: "/uapi/domestic-stock/v1/ranking/market-cap"
+    fluctuation: "/uapi/domestic-stock/v1/ranking/fluctuation"
+    # 업종
+    sector_index: "/uapi/domestic-stock/v1/quotations/inquire-daily-indexchart"
+    # 해외주식 시세
+    overseas_price: "/uapi/overseas-price/v1/quotations/price"
+    overseas_dailyprice: "/uapi/overseas-price/v1/quotations/dailyprice"
+    # Hash Key (주문 등에서 사용)
+    hashkey: "/uapi/hashkey"
+    # WebSocket 접속 키 발급
+    approval_key: "/oauth2/Approval"
+  # WebSocket 설정
+  websocket:
+    real_url: "ws://ops.koreainvestment.com:21000"
+    paper_url: "ws://ops.koreainvestment.com:31000"
+    # 실시간 체결 tr_id
+    tr_price: "H0STCNT0"
+    # 실시간 호가 tr_id
+    tr_orderbook: "H0STASP0"
+    # 최대 동시 구독 종목 수
+    max_subscriptions: 40
+    # 재접속 설정
+    reconnect_max_retries: 5
+    reconnect_base_delay: 1.0
+    # 수신 버퍼 크기 (최근 N건 유지)
+    buffer_size: 1000
+  # Rate Limit: 초당 최대 요청 수
+  rate_limit:
+    requests_per_second: 20
+  # 토큰 만료 시간 (초) - 기본 24시간
+  token_expires_in: 86400
+
+# --- DART Open API 설정 ---
+dart:
+  base_url: "https://opendart.fss.or.kr/api"
+  endpoints:
+    # 기업 개황
+    company: "/company.json"
+    # 공시 검색
+    disclosure_list: "/list.json"
+    # 재무제표
+    financial_single: "/fnlttSinglAcnt.json"
+    financial_multi: "/fnlttMultiAcnt.json"
+    financial_detail: "/fnlttSinglAcntAll.json"
+    # 단일회사 주요 계정
+    financial_key: "/fnlttSinglAcnt.json"
+    # 배당에 관한 사항
+    dividend: "/alotMatter.json"
+    # 기업 고유번호
+    corp_code: "/corpCode.xml"
+  # Rate Limit: 일일 최대 요청 수
+  rate_limit:
+    requests_per_day: 10000
+
+# --- 로그 설정 ---
+logging:
+  level: "INFO"  # DEBUG, INFO, WARNING, ERROR, CRITICAL
+  # 로그 파일 보관 일수
+  retention_days: 30
+  # 로그 파일 저장 경로 (프로젝트 루트 기준 상대 경로)
+  log_dir: "data/logs"
+
+# --- 데이터 저장 설정 ---
+storage:
+  # SQLite 데이터베이스 파일 경로
+  database_path: "data/stock_data.db"
+  # 내보내기 기본 경로
+  export_dir: "data/exports"
+
+# --- 스케줄러 설정 ---
+scheduler:
+  # 자동 수집 ON/OFF
+  enabled: false
+  # 자동 수집 대상 종목
+  # "top_50_market_cap" = 시가총액 상위 50종목 자동 수집
+  # 또는 종목코드 리스트: ["005930", "000660", "035420"]
+  target_stocks: "top_50_market_cap"
+  # 시가총액 상위 N종목 (target_stocks가 "top_N_market_cap" 형태일 때)
+  top_n: 50
+  # 대상 시장
+  market: "ALL"
+  jobs:
+    # 일봉 시세 자동 수집: 매 영업일 16:00
+    daily_price:
+      enabled: true
+      hour: 16
+      minute: 0
+    # 재무제표 자동 수집: 매주 토요일 10:00
+    financial:
+      enabled: true
+      day_of_week: "sat"
+      hour: 10
+      minute: 0
+    # 종목 마스터 갱신: 매일 08:00
+    stock_master:
+      enabled: true
+      hour: 8
+      minute: 0
+  # 실패 시 재시도
+  retry:
+    max_retries: 3
+    retry_delay: 60  # 초

@@ -1,0 +1,52 @@
+# === Python ===
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+*.egg
+dist/
+build/
+*.whl
+
+# === 가상 환경 ===
+.venv/
+venv/
+env/
+ENV/
+
+# === 환경 변수 (API 키 포함 — 절대 커밋 금지) ===
+.env
+config/.env
+
+# === 캐시 파일 (토큰, 기업코드 등) ===
+config/token_cache.json
+config/approval_key_cache.json
+data/corp_codes.json
+
+# === 데이터 / 로그 ===
+data/logs/
+data/exports/
+data/*.db
+data/*.sqlite
+data/*.csv
+data/*.xlsx
+
+# === IDE / 에디터 ===
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# === 테스트 / 커버리지 ===
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# === 기타 ===
+*.log
